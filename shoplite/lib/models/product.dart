@@ -1,6 +1,5 @@
-/// Үнийг "$12.50" хэлбэрээр форматлана.
+﻿/// Үнийг "$12.50" хэлбэрээр форматлана.
 extension PriceFormat on double {
-  // TODO 2.6
   String get asPrice => '\$${toStringAsFixed(2)}';
 }
 

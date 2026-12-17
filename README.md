@@ -366,3 +366,111 @@ GoRouter-ийг build() дотор үүсгэвэл виджет дахин зу
 Барааны дэлгэрэнгүй мэдээлэл, сагсны удирдлага, дуртай барааны жагсаалт, навигаци болон төлөвийн шинэчлэлтийг хэрэгжүүлсэн.
 
 Мөн Lab 2 болон Lab 3-ийн автомат тестийг амжилттай ажиллуулж, нийт 50 тестийг давсан.
+
+# ShopLite
+
+Flutter дээр бүтээсэн жижиг онлайн дэлгүүрийн апп. Лаборатори 4-д бараа
+`dummyjson.com` REST API-аас ачаалагдаж, хайлт, ангилал, хуудаслалт болон
+нэвтрэх форм нэмэгдсэн (v0.4).
+
+## Лаборатори 4 — REST API, хайлт, нэвтрэх форм
+
+### Хийсэн зүйл
+
+| Даалгавар | Файл | Агуулга |
+|---|---|---|
+| A | `pubspec.yaml`, `AndroidManifest.xml` | `http` сан нэмсэн, INTERNET зөвшөөрөл өгсөн |
+| B | `models/user.dart`, `models/product_page.dart` | `User.fromJson`, `fullName`, `ProductPage.fromJson`, `hasMore` |
+| C1 | `data/api_client.dart` | `_send`: timeout, сүлжээний алдаа, status code → `ApiException` |
+| C2–C5 | `data/product_repository.dart` | `fetchProducts`, `search`, `fetchCategories`, `fetchProduct` |
+| C6–C7 | `data/auth_repository.dart` | `login` (POST /auth/login), `me` (Bearer токен) |
+| D1–D5 | `providers/catalog_provider.dart` | `refresh`, `loadMore`, `setCategory`, debounce `setQuery`, `_fetch` |
+| D6 | `screens/catalog_screen.dart` | Доош гүйлгэхэд `loadMore()` дуудах (infinite scroll) |
+| D7 | `screens/product_detail_screen.dart` | 404 → "Бараа олдсонгүй", бусад алдаа → "Дахин оролдох" |
+| E1 | `core/validators.dart` | Нэвтрэх нэр, нууц үгийн шалгалт |
+| E2 | `providers/auth_provider.dart` | `login`, алдааны мессеж, `logout` |
+| E3 | `screens/login_screen.dart` | Нэвтрэх форм (validation, алдаа, ачаалах төлөв) |
+
+### Дэлгэцийн зураг
+
+Каталог:
+
+![Каталог](screenshots/lab4_catalog.png)
+
+Нэвтрэх форм:
+
+![Нэвтрэх форм](screenshots/lab4_login.png)
+
+### Ажиллуулах
+
+```powershell
+cd shoplite
+flutter pub get
+flutter run -d chrome
+```
+
+Туршилтын хэрэглэгч: `emilys` / `emilyspass`
+
+### Шалгах
+
+```powershell
+flutter analyze
+flutter test test/lab4_test.dart   # 25/25
+```
+
+### D9. Сүлжээгүй туршилт
+
+| Нөхцөл | Юу харагдсан бэ? |
+|---|---|
+| Airplane mode асаагаад каталогийг доош татах (refresh) | Бараанууд арилж, "Интернэт холболтоо шалгана уу." мессеж болон "Дахин оролдох" товч гарсан |
+| Airplane mode асаалттай байхад шинэ бараа нээх | Дэлгэрэнгүй дэлгэц дээр "Интернэт холболтоо шалгана уу." мессеж болон "Дахин оролдох" товч гарсан |
+| Airplane mode унтраагаад "Дахин оролдох" дарах | Spinner гарч, дараа нь бараанууд амжилттай ачаалагдсан |
+| Хайлтад "zzzz" гэж бичих | Алдаа биш, хоосон төлөв: "Бараа олдсонгүй" гэж гарсан |
+
+### Хамгаалалтын асуултын хариулт
+
+**1. http.get 404 хариу авбал exception шиддэг үү? Таны код 404-ийг хаана, яаж барьдаг вэ?**
+Үгүй, `http.get` нь 404, 500 дээр exception шидэхгүй, зүгээр response буцаадаг.
+Тиймээс `ApiClient._send` дотор statusCode 200–299 биш бол өөрөө
+`ApiException(statusCode: ...)` шиднэ. 404-ийг `ProductDetailScreen`-ийн `switch`-д
+`ApiException(statusCode: 404)` pattern-ээр барьж "Бараа олдсонгүй" гэж харуулна.
+
+**2. .timeout(timeout)-ийг хасвал интернэт маш удаан үед апп юу харуулах вэ?**
+Хүсэлт хариугүй дуусахгүй хүлээсээр, spinner мөнхөд эргэнэ. Хэрэглэгч алдааны
+мессеж ч, "Дахин оролдох" товч ч харахгүй. `timeout` нь хугацаа хэтэрвэл
+`TimeoutException` шидэж, түүнийг "Сервер хариу өгсөнгүй" гэсэн `ApiException`
+болгодог.
+
+**3. fetchCategories яагаад as Map биш as List гэж уншдаг вэ?**
+`/products/category-list` нь `["beauty", "fragrances", ...]` гэсэн JSON массив
+буцаадаг, Map биш. `as Map` гэж cast хийвэл ажиллах үед төрлийн алдаа гарна.
+
+**4. loadMore()-ийн эхний мөрийн шалгалтыг хасвал юу болох вэ? (тест 5.3)**
+Гүйлгэх үед `_onScroll` олон удаа дуудагдаж, нэг хуудсыг давхар хүсэх тул ижил
+бараанууд давхардаж орно. Шалгалт нь ачаалж байх, дууссан, алдаатай үед шинэ
+хүсэлт илгээхээс сэргийлдэг.
+
+**5. _requestId ямар асуудлыг шийддэг вэ? Жишээгээр тайлбарла.**
+Хуучин хүсэлтийн хариу шинэ хүсэлтийн үр дүнг дарахаас сэргийлнэ. Жишээ нь
+"phone" хайлт удаан явж байхад хэрэглэгч "laptops" ангилал сонгоно. "laptops"
+эхэлж ирээд "phone" хожим ирвэл жагсаалт буруу, хуучин үр дүнгээр солигдоно.
+`_requestId` өөрчлөгдсөн тул хуучин хариуг хаяна.
+
+**6. Debounce-гүй бол "iphone" гэж бичихэд хэдэн хүсэлт явах вэ?**
+6 үсэг тул 6 хүсэлт явна (i, ip, iph, ipho, iphon, iphone). Debounce-тэй бол
+бичиж дуусаад 0.4 сек хүлээсний дараа зөвхөн 1 хүсэлт явна.
+
+**7. HomeScreen-д Future-ийг яагаад build() биш initState()-д үүсгэсэн бэ?**
+`build()` нь `setState`, theme өөрчлөлт зэргээс олон удаа дуудагддаг тул хүсэлт
+бүрд дахин явж, FutureBuilder дахин ачаалж эхэлнэ. `initState()` нэг л удаа
+ажилладаг тул хүсэлт нэг удаа явна.
+
+**8. _submit()-д mounted шалгахгүй бол ямар үед алдаа гарах вэ?**
+`await login(...)` хүлээж байх хооронд хэрэглэгч дэлгэцээс гарч widget устсан
+байж болно. Тэр үед `context.go(...)` дуудвал устсан `context`-ийг ашигласан
+алдаа гарна.
+
+**9. AuthSession бол юу вэ? Класс биш record ашигласны давуу тал юу вэ?**
+`AuthSession` нь `({String token, User user})` гэсэн Dart 3 record төрөл
+(typedef) юм. Токен ба хэрэглэгчийг хамт буцаахын тулд тусдаа класс, constructor,
+`==` бичих шаардлагагүй. Богино, өөрчлөгдөхгүй, утгаараа харьцуулагдана.

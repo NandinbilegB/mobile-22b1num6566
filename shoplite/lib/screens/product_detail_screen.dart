@@ -1,157 +1,159 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/sample_products.dart';
+// ignore: unused_import
+import '../data/api_client.dart';
+import '../data/product_repository.dart';
 import '../models/cart.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/favorites_provider.dart';
+import '../widgets/error_view.dart';
 import '../widgets/price_tag.dart';
 import '../widgets/product_image.dart';
 import '../widgets/rating_stars.dart';
 
-class ProductDetailScreen extends StatelessWidget {
+/// /product/:id — барааны дэлгэрэнгүйг API-гаас ачаална.
+class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({super.key, required this.productId});
 
   final int productId;
 
   @override
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
+
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  late Future<Product> _product;
+
+  @override
+  void initState() {
+    super.initState();
+    _product = _load();
+  }
+
+  Future<Product> _load() =>
+      context.read<ProductRepository>().fetchProduct(widget.productId);
+
+  @override
   Widget build(BuildContext context) {
-    Product? product;
+    return FutureBuilder<Product>(
+      future: _product,
+      builder: (context, snapshot) {
+        if (snapshot.hasData) {
+          return _ProductDetailView(product: snapshot.requireData);
+        }
+        final error = snapshot.error;
+        return Scaffold(
+          appBar: AppBar(),
+          body: switch (error) {
+            null => const Center(child: CircularProgressIndicator()),
+            // D7. Дараалал чухал: эхлээд 404, дараа нь бусад ApiException
+            ApiException(statusCode: 404) => const Center(
+              child: Text('Бараа олдсонгүй'),
+            ),
+            ApiException(:final message) => ErrorView(
+              message: message,
+              onRetry: () => setState(() => _product = _load()),
+            ),
+            _ => ErrorView(message: '$error'),
+          },
+        );
+      },
+    );
+  }
+}
 
-    for (final item in sampleProducts) {
-      if (item.id == productId) {
-        product = item;
-        break;
-      }
-    }
+class _ProductDetailView extends StatelessWidget {
+  const _ProductDetailView({required this.product});
 
-    // Бараа олдохгүй үед
-    if (product == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: Text('Бараа олдсонгүй')),
+  final Product product;
+
+  void _addToCart(BuildContext context) {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    try {
+      context.read<CartProvider>().add(product);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Сагсанд нэмэгдлээ')),
+      );
+    } on OutOfStockException {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Нөөц хүрэлцэхгүй байна')),
       );
     }
+  }
 
-    final selectedProduct = product;
-
-    // Дуртай эсэхийг шалгах
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final isFavorite = context.select<FavoritesProvider, bool>(
-      (provider) => provider.isFavorite(selectedProduct.id),
+      (f) => f.isFavorite(product.id),
+    );
+    final inCart = context.select<CartProvider, int>(
+      (c) => c.quantityOf(product.id),
     );
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          selectedProduct.title,
+          product.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(
-            icon: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: isFavorite ? Colors.red : null,
-            ),
-            onPressed: () {
-              context.read<FavoritesProvider>().toggle(selectedProduct);
-            },
+            tooltip: isFavorite ? 'Дуртайгаас хасах' : 'Дуртайд нэмэх',
+            icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border),
+            color: isFavorite ? theme.colorScheme.error : null,
+            onPressed: () => context.read<FavoritesProvider>().toggle(product),
           ),
         ],
       ),
-
-      // Барааны дэлгэрэнгүй мэдээлэл
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Зургийн хэмжээг хязгаарласан
-          Center(
-            child: SizedBox(
-              width: double.infinity,
-              height: 240,
+          AspectRatio(
+            aspectRatio: 1.3,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
               child: Hero(
-                tag: 'product-${selectedProduct.id}',
+                tag: 'product-${product.id}',
                 child: ProductImage(
-                  url: selectedProduct.thumbnail,
+                  url: product.thumbnail,
                   fit: BoxFit.contain,
                 ),
               ),
             ),
           ),
-
           const SizedBox(height: 16),
-
-          Text(
-            selectedProduct.title,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-
+          Text(product.title, style: theme.textTheme.headlineSmall),
           const SizedBox(height: 8),
-
-          RatingStars(rating: selectedProduct.rating),
-
-          const SizedBox(height: 12),
-
-          PriceTag(product: selectedProduct),
-
-          const SizedBox(height: 12),
-
-          Row(
-            children: [
-              Icon(
-                selectedProduct.stock > 0 ? Icons.check_circle : Icons.cancel,
-                color: selectedProduct.stock > 0 ? Colors.green : Colors.red,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                selectedProduct.stock > 0
-                    ? 'Нөөцөд: ${selectedProduct.stock} ширхэг'
-                    : 'Нөөц дууссан',
-              ),
-            ],
+          RatingStars(rating: product.rating, size: 20),
+          const SizedBox(height: 8),
+          PriceTag(product: product),
+          const SizedBox(height: 8),
+          Text(
+            product.inStock
+                ? 'Нөөцөд: ${product.stock} ширхэг'
+                : 'Нөөц дууссан',
+            style: TextStyle(
+              color: product.inStock ? null : theme.colorScheme.error,
+            ),
           ),
-
           const SizedBox(height: 16),
-
-          Text(
-            'Барааны тайлбар',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-
-          const SizedBox(height: 8),
-
-          Text(
-            selectedProduct.description,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-
-          const SizedBox(height: 20),
+          Text(product.description, style: theme.textTheme.bodyLarge),
         ],
       ),
-
-      // Сагсанд нэмэх товч
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
-        child: FilledButton.icon(
-          onPressed: selectedProduct.stock <= 0
-              ? null
-              : () {
-                  try {
-                    context.read<CartProvider>().add(selectedProduct);
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Сагсанд нэмэгдлээ')),
-                    );
-                  } on OutOfStockException {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Нөөц хүрэлцэхгүй байна')),
-                    );
-                  }
-                },
-          icon: const Icon(Icons.add_shopping_cart),
-          label: const Text('Сагсанд нэмэх'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton.icon(
+            onPressed: product.inStock ? () => _addToCart(context) : null,
+            icon: const Icon(Icons.add_shopping_cart),
+            label: Text(
+              inCart > 0 ? 'Сагсанд нэмэх ($inCart)' : 'Сагсанд нэмэх',
+            ),
+          ),
         ),
       ),
     );
