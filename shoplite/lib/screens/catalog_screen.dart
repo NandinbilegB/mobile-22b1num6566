@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../core/catalog_utils.dart';
 import '../data/sample_products.dart';
 import '../models/product.dart';
 import '../widgets/product_card.dart';
 
-/// Каталог: хайлт, ангиллын шүүлтүүр, responsive grid.
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key, this.products = sampleProducts});
 
@@ -20,9 +20,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   String _query = '';
 
   void _openProduct(Product product) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(product.title)));
+    context.push('/product/${product.id}');
   }
 
   @override
@@ -39,7 +37,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
       appBar: AppBar(title: const Text('Каталог')),
       body: Column(
         children: [
-          // D1: Бараа хайх талбар
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: TextField(
@@ -56,8 +53,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
             ),
           ),
-
-          // D2: Ангиллын сонголтууд
           SizedBox(
             height: 48,
             child: ListView(
@@ -80,8 +75,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ],
             ),
           ),
-
-          // D3: Responsive барааны grid
           Expanded(
             child: filteredProducts.isEmpty
                 ? const Center(child: Text('Бараа олдсонгүй'))
@@ -101,6 +94,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
                           return ProductCard(
                             product: product,
+                            heroTag: 'product-${product.id}',
                             onTap: () => _openProduct(product),
                           );
                         },

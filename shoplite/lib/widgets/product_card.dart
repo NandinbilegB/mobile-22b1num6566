@@ -5,16 +5,27 @@ import 'price_tag.dart';
 import 'product_image.dart';
 import 'rating_stars.dart';
 
-/// Каталогийн нэг барааны карт: зураг, хөнгөлөлтийн шошго, нэр, од, үнэ.
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product, this.onTap});
+  const ProductCard({
+    super.key,
+    required this.product,
+    this.onTap,
+    this.heroTag,
+  });
 
   final Product product;
   final VoidCallback? onTap;
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+
+    Widget productImage = ProductImage(url: product.thumbnail);
+
+    if (heroTag != null) {
+      productImage = Hero(tag: heroTag!, child: productImage);
+    }
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -26,7 +37,7 @@ class ProductCard extends StatelessWidget {
             Expanded(
               child: Stack(
                 children: [
-                  Positioned.fill(child: ProductImage(url: product.thumbnail)),
+                  Positioned.fill(child: productImage),
                   if (product.discountPercentage > 0)
                     Positioned(
                       top: 8,
@@ -77,7 +88,6 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-/// Жижиг өнгөт шошго ("-13%", "Дууссан").
 class _Badge extends StatelessWidget {
   const _Badge({
     required this.label,
