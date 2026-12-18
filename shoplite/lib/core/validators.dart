@@ -1,8 +1,5 @@
-// Лаборатори 4 — Даалгавар E1. Формын талбарын шалгалт.
-// TextFormField.validator: алдаагүй бол null, алдаатай бол хэрэглэгчид харуулах мессеж.
-// Мессежүүдийг яг ингэж бичнэ (тест шалгана):
-//   validateUsername: 'Нэвтрэх нэрээ оруулна уу' (хоосон / зөвхөн зай), 'Хамгийн багадаа 3 тэмдэгт'
-//   validatePassword: 'Нууц үгээ оруулна уу' (хоосон),                'Хамгийн багадаа 6 тэмдэгт'
+// Формын талбарын шалгалт. TextFormField.validator: алдаагүй бол null,
+// алдаатай бол хэрэглэгчид харуулах мессеж буцаана.
 
 String? validateUsername(String? value) {
   final v = value?.trim() ?? '';
@@ -12,8 +9,33 @@ String? validateUsername(String? value) {
 }
 
 String? validatePassword(String? value) {
-  final v = value ?? ''; // нууц үгийг trim хийхгүй
+  final v = value ?? '';
   if (v.isEmpty) return 'Нууц үгээ оруулна уу';
   if (v.length < 6) return 'Хамгийн багадаа 6 тэмдэгт';
+  return null;
+}
+
+/// 5.1 Хоосон → 'Нэрээ оруулна уу'; 2-оос богино (trim) → 'Хамгийн багадаа 2 тэмдэгт'.
+String? validateName(String? value) {
+  final v = value?.trim() ?? '';
+  if (v.isEmpty) return 'Нэрээ оруулна уу';
+  if (v.length < 2) return 'Хамгийн багадаа 2 тэмдэгт';
+  return null;
+}
+
+/// 5.1 Монгол утасны дугаар: зайг хасаад 8 оронтой, 6–9-өөр эхэлнэ (жишээ: 99112233).
+String? validatePhone(String? value) {
+  final v = (value ?? '').replaceAll(RegExp(r'\s'), '');
+  if (v.isEmpty) return 'Утасны дугаараа оруулна уу';
+  final valid = RegExp(r'^[6-9]\d{7}$').hasMatch(v);
+  if (!valid) return 'Утасны дугаар 8 оронтой байна';
+  return null;
+}
+
+/// 5.1 Хоосон → 'Хаягаа оруулна уу'; 10-аас богино (trim) → 'Хаягаа дэлгэрэнгүй бичнэ үү'.
+String? validateAddress(String? value) {
+  final v = value?.trim() ?? '';
+  if (v.isEmpty) return 'Хаягаа оруулна уу';
+  if (v.length < 10) return 'Хаягаа дэлгэрэнгүй бичнэ үү';
   return null;
 }

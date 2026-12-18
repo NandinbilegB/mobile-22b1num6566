@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../models/cart.dart';
@@ -106,14 +107,13 @@ class CartScreen extends StatelessWidget {
               },
             ),
 
-      // Нийт үнийн хэсэг
+      // Нийт үнийн хэсэг ба "Захиалах" товч
       bottomNavigationBar: cart.isEmpty
           ? null
           : SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
                       'Нийт:',
@@ -122,12 +122,20 @@ class CartScreen extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       cart.totalPrice.asPrice,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
+                    ),
+                    const Spacer(),
+                    FilledButton.icon(
+                      key: const Key('cart-checkout'),
+                      onPressed: () => context.push('/checkout'),
+                      icon: const Icon(Icons.payment),
+                      label: const Text('Захиалах'),
                     ),
                   ],
                 ),

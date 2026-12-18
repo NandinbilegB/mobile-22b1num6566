@@ -1,26 +1,42 @@
-﻿import 'package:flutter/foundation.dart';
+// Лаборатори 5 — Даалгавар C1. Дуртай барааг shared_preferences-д хадгалах.
+// (Лаб 3–4-ийн FavoritesProvider-ийг энэ файлаар солино.)
+
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/product.dart';
 
+/// Дуртай бараа. Product-ийг бүтнээр нь (toJson) shared_preferences-д
+/// хадгалдаг тул сүлжээгүй үед ч жагсаалт харагдана.
 class FavoritesProvider extends ChangeNotifier {
+  FavoritesProvider([this._prefs]) {
+    // 3.3 Хадгалсан мөр бүрийг JSON-оос Product болгож сэргээнэ.
+    for (final raw in _prefs?.getStringList(storageKey) ?? const <String>[]) {
+      final product = Product.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      _items[product.id] = product;
+    }
+  }
+
+  static const storageKey = 'favorites';
+
+  final SharedPreferences? _prefs;
   final Map<int, Product> _items = {};
 
   List<Product> get items => List.unmodifiable(_items.values);
   int get count => _items.length;
 
-  // B6: Дуртай эсэхийг шалгах
-  bool isFavorite(int productId) {
-    return _items.containsKey(productId);
-  }
+  bool isFavorite(int productId) => _items.containsKey(productId);
 
-  // B7: Дуртайд нэмэх эсвэл хасах
   void toggle(Product product) {
-    if (_items.containsKey(product.id)) {
-      _items.remove(product.id);
-    } else {
+    if (_items.remove(product.id) == null) {
       _items[product.id] = product;
     }
-
     notifyListeners();
+    // 3.3–3.4 Product бүрийг бүтнээр нь JSON болгож хадгална.
+    _prefs?.setStringList(storageKey, [
+      for (final p in _items.values) jsonEncode(p.toJson()),
+    ]);
   }
 }

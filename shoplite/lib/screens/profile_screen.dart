@@ -15,7 +15,9 @@ class ProfileScreen extends StatelessWidget {
     final settings = context.watch<SettingsProvider>();
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
-    final favoriteCount = context.select<FavoritesProvider, int>((f) => f.count);
+    final favoriteCount = context.select<FavoritesProvider, int>(
+      (f) => f.count,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Профайл')),
@@ -33,11 +35,18 @@ class ProfileScreen extends StatelessWidget {
             )
           else
             ListTile(
-              leading: CircleAvatar(child: Text(user.fullName.characters.first)),
+              leading: CircleAvatar(
+                child: Text(user.fullName.characters.first),
+              ),
               title: Text(user.fullName),
               subtitle: Text(user.email),
             ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: const Text('Миний захиалгууд'),
+            onTap: () => context.push('/orders'),
+          ),
           ListTile(
             leading: const Icon(Icons.favorite_outline),
             title: const Text('Дуртай бараа'),
