@@ -27,8 +27,16 @@ class HomeShell extends StatelessWidget {
           initialLocation: i == navigationShell.currentIndex,
         ),
         destinations: [
-          const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Нүүр'),
-          const NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view), label: 'Каталог'),
+          const NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Нүүр',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(Icons.grid_view),
+            label: 'Каталог',
+          ),
           NavigationDestination(
             icon: Badge(
               isLabelVisible: cartCount > 0,
@@ -42,7 +50,11 @@ class HomeShell extends StatelessWidget {
             ),
             label: 'Сагс',
           ),
-          const NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Профайл'),
+          const NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Профайл',
+          ),
         ],
       ),
     );

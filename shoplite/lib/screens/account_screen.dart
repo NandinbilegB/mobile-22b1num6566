@@ -53,20 +53,26 @@ class _SignedInView extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final local = context.read<OrdersProvider>().orders;
     final count = await context.read<CloudOrdersProvider>().uploadAll(local);
-    messenger.showSnackBar(SnackBar(content: Text('$count захиалгыг үүл рүү хууллаа')));
+    messenger.showSnackBar(
+      SnackBar(content: Text('$count захиалгыг үүл рүү хууллаа')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<CloudAuthProvider>();
     final user = auth.user!;
-    final cloudCount = context.select<CloudOrdersProvider, int>((c) => c.orders.length);
+    final cloudCount = context.select<CloudOrdersProvider, int>(
+      (c) => c.orders.length,
+    );
     final push = context.watch<PushProvider?>();
 
     return ListView(
       children: [
         ListTile(
-          leading: CircleAvatar(child: Text(user.label.characters.first.toUpperCase())),
+          leading: CircleAvatar(
+            child: Text(user.label.characters.first.toUpperCase()),
+          ),
           title: Text(user.label),
           subtitle: Text(user.email),
         ),
@@ -85,12 +91,22 @@ class _SignedInView extends StatelessWidget {
         if (push != null && push.isAvailable)
           ListTile(
             leading: Icon(
-              push.permissionGranted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+              push.permissionGranted
+                  ? Icons.notifications_active_outlined
+                  : Icons.notifications_off_outlined,
             ),
-            title: Text(push.permissionGranted ? 'Мэдэгдэл идэвхтэй' : 'Мэдэгдэл зөвшөөрөөгүй'),
+            title: Text(
+              push.permissionGranted
+                  ? 'Мэдэгдэл идэвхтэй'
+                  : 'Мэдэгдэл зөвшөөрөөгүй',
+            ),
             subtitle: push.token == null
                 ? null
-                : SelectableText('FCM токен: ${push.token}', maxLines: 2, style: Theme.of(context).textTheme.bodySmall),
+                : SelectableText(
+                    'FCM токен: ${push.token}',
+                    maxLines: 2,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
           ),
         ListTile(
           key: const Key('account-signout'),

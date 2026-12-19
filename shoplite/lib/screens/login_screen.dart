@@ -34,8 +34,16 @@ class LoginScreen extends StatelessWidget {
           title: const Text('Нэвтрэх'),
           bottom: const TabBar(
             tabs: [
-              Tab(key: Key('login-tab-shoplite'), icon: Icon(Icons.storefront_outlined), text: 'ShopLite'),
-              Tab(key: Key('login-tab-cloud'), icon: Icon(Icons.cloud_outlined), text: 'Үүлэн бүртгэл'),
+              Tab(
+                key: Key('login-tab-shoplite'),
+                icon: Icon(Icons.storefront_outlined),
+                text: 'ShopLite',
+              ),
+              Tab(
+                key: Key('login-tab-cloud'),
+                icon: Icon(Icons.cloud_outlined),
+                text: 'Үүлэн бүртгэл',
+              ),
             ],
           ),
         ),
@@ -82,7 +90,10 @@ class _CloudLogin extends StatelessWidget {
             subtitle: Text(cloud.user!.email),
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: () => context.go(from ?? '/profile'), child: const Text('Үргэлжлүүлэх')),
+          FilledButton(
+            onPressed: () => context.go(from ?? '/profile'),
+            child: const Text('Үргэлжлүүлэх'),
+          ),
         ],
       );
     }
@@ -116,7 +127,10 @@ class _ShopLiteLoginFormState extends State<_ShopLiteLoginForm> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
-    final ok = await context.read<AuthProvider>().login(_username.text, _password.text);
+    final ok = await context.read<AuthProvider>().login(
+      _username.text,
+      _password.text,
+    );
     // await-ийн дараа виджет устсан байж болно
     if (ok && mounted) context.go(widget.from ?? '/profile');
   }
@@ -176,7 +190,10 @@ class _ShopLiteLoginFormState extends State<_ShopLiteLoginForm> {
             key: const Key('login-submit'),
             onPressed: auth.isLoading ? null : _submit,
             child: auth.isLoading
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Text('Нэвтрэх'),
           ),
         ],

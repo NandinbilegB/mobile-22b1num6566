@@ -28,12 +28,16 @@ class OrdersScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Миний захиалгууд'),
-          bottom: const TabBar(tabs: [
-            Tab(icon: Icon(Icons.phone_android), text: 'Энэ төхөөрөмж'),
-            Tab(icon: Icon(Icons.cloud_outlined), text: 'Үүлэн'),
-          ]),
+          bottom: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.phone_android), text: 'Энэ төхөөрөмж'),
+              Tab(icon: Icon(Icons.cloud_outlined), text: 'Үүлэн'),
+            ],
+          ),
         ),
-        body: const TabBarView(children: [_LocalOrdersList(), _CloudOrdersList()]),
+        body: const TabBarView(
+          children: [_LocalOrdersList(), _CloudOrdersList()],
+        ),
       ),
     );
   }
@@ -61,19 +65,30 @@ class _CloudOrdersList extends StatelessWidget {
   Widget build(BuildContext context) {
     final cloud = context.watch<CloudOrdersProvider>();
     if (cloud.error != null && cloud.orders.isEmpty) {
-      return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(cloud.error!)));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(cloud.error!),
+        ),
+      );
     }
     return _OrderList(
       orders: cloud.orders,
       isLoading: cloud.isLoading,
-      titleOf: (o) => 'Захиалга ${o.remoteId!.substring(o.remoteId!.length - 6)}',
+      titleOf: (o) =>
+          'Захиалга ${o.remoteId!.substring(o.remoteId!.length - 6)}',
       onCancel: (o) => context.read<CloudOrdersProvider>().cancel(o.remoteId!),
     );
   }
 }
 
 class _OrderList extends StatelessWidget {
-  const _OrderList({required this.orders, required this.isLoading, required this.titleOf, required this.onCancel});
+  const _OrderList({
+    required this.orders,
+    required this.isLoading,
+    required this.titleOf,
+    required this.onCancel,
+  });
 
   final List<Order> orders;
   final bool isLoading;
@@ -86,20 +101,24 @@ class _OrderList extends StatelessWidget {
       (true, true) => const Center(child: CircularProgressIndicator()),
       (false, true) => const Center(child: Text('Захиалга алга')),
       _ => ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: orders.length,
-          itemBuilder: (context, i) => _OrderCard(
-            order: orders[i],
-            title: titleOf(orders[i]),
-            onCancel: () => onCancel(orders[i]),
-          ),
+        padding: const EdgeInsets.all(12),
+        itemCount: orders.length,
+        itemBuilder: (context, i) => _OrderCard(
+          order: orders[i],
+          title: titleOf(orders[i]),
+          onCancel: () => onCancel(orders[i]),
         ),
+      ),
     };
   }
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({required this.order, required this.title, required this.onCancel});
+  const _OrderCard({
+    required this.order,
+    required this.title,
+    required this.onCancel,
+  });
 
   final Order order;
   final String title;
@@ -114,7 +133,9 @@ class _OrderCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ExpansionTile(
         title: Text(title),
-        subtitle: Text('$date · ${order.itemCount} бараа · ${order.total.asPrice}'),
+        subtitle: Text(
+          '$date · ${order.itemCount} бараа · ${order.total.asPrice}',
+        ),
         trailing: _StatusChip(status: order.status),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -126,7 +147,10 @@ class _OrderCard extends StatelessWidget {
               title: Text(item.title),
               trailing: Text('${item.quantity} × ${item.price.asPrice}'),
             ),
-          Text('${order.delivery.label} · ${order.address}', style: theme.textTheme.bodySmall),
+          Text(
+            '${order.delivery.label} · ${order.address}',
+            style: theme.textTheme.bodySmall,
+          ),
           if (order.status.canCancel)
             Align(
               alignment: Alignment.centerRight,

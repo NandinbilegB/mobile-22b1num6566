@@ -51,19 +51,13 @@ class Cart {
   int get totalQuantity {
     // fold нь жагсаалтын бүх элементийг нэг утга болгон нэгтгэнэ.
     // 0-ээс эхлээд CartItem бүрийн quantity-г нэмж тооцно.
-    return _items.values.fold(
-      0,
-      (total, item) => total + item.quantity,
-    );
+    return _items.values.fold(0, (total, item) => total + item.quantity);
   }
 
   /// 3.3 Сагсны нийт дүнг 2 орны нарийвчлалтай тоймлоно.
   double get totalPrice {
     // Бүх CartItem-ийн subtotal-ийг хооронд нь нэмнэ.
-    final total = _items.values.fold(
-      0.0,
-      (sum, item) => sum + item.subtotal,
-    );
+    final total = _items.values.fold(0.0, (sum, item) => sum + item.subtotal);
 
     // Аравтын хоёр орны нарийвчлалтай болгоно.
     return (total * 100).round() / 100;
@@ -112,10 +106,7 @@ class Cart {
       _items.remove(productId);
     } else {
       // Тоо 0-ээс их хэвээр байвал шинэ тоотой CartItem үүсгэнэ.
-      _items[productId] = CartItem(
-        existingItem.product,
-        newQuantity,
-      );
+      _items[productId] = CartItem(existingItem.product, newQuantity);
     }
   }
 

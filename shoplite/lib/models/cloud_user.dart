@@ -13,10 +13,10 @@ class CloudUser {
   const CloudUser({required this.uid, this.email = '', this.displayName = ''});
 
   factory CloudUser.fromFirebase(fb.User user) => CloudUser(
-        uid: user.uid,
-        email: user.email ?? '',
-        displayName: user.displayName ?? '',
-      );
+    uid: user.uid,
+    email: user.email ?? '',
+    displayName: user.displayName ?? '',
+  );
 
   /// Нэр байхгүй бол и-мэйлийн @-аас өмнөх хэсэг.
   String get label {

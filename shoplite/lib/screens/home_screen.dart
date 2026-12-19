@@ -27,7 +27,8 @@ class _HomeScreenState extends State<HomeScreen> {
     _featured = _load();
   }
 
-  Future<ProductPage> _load() => context.read<ProductRepository>().fetchProducts(limit: 6, skip: 0);
+  Future<ProductPage> _load() =>
+      context.read<ProductRepository>().fetchProducts(limit: 6, skip: 0);
 
   @override
   Widget build(BuildContext context) {
@@ -43,24 +44,32 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.tertiary]),
+              gradient: LinearGradient(
+                colors: [theme.colorScheme.primary, theme.colorScheme.tertiary],
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Улирлын хямдрал',
-                  style: theme.textTheme.headlineSmall?.copyWith(color: theme.colorScheme.onPrimary),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: theme.colorScheme.onPrimary,
+                  ),
                 ),
                 const SizedBox(height: 4),
-                Text('Сонгосон бараа 15% хүртэл хямдарлаа', style: TextStyle(color: theme.colorScheme.onPrimary)),
+                Text(
+                  'Сонгосон бараа 15% хүртэл хямдарлаа',
+                  style: TextStyle(color: theme.colorScheme.onPrimary),
+                ),
               ],
             ),
           ),
           // Лаб 6: үүлэн бүртгэлийн төлөв
           CloudStatusBanner(
             margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            signedIn: (email) => 'Сайн уу, $email — захиалга, дуртай бараа үүлэнд хадгалагдаж байна',
+            signedIn: (email) =>
+                'Сайн уу, $email — захиалга, дуртай бараа үүлэнд хадгалагдаж байна',
             signedOut: 'Үүлэн бүртгэл үүсгээд захиалга, дуртай бараагаа бүх төхөөрөмжөөс хараарай',
           ),
           Padding(
@@ -76,7 +85,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (snapshot.hasError) {
-                  return ErrorView(message: 'Ачаалж чадсангүй', onRetry: () => setState(() => _featured = _load()));
+                  return ErrorView(
+                    message: 'Ачаалж чадсангүй',
+                    onRetry: () => setState(() => _featured = _load()),
+                  );
                 }
                 final products = snapshot.requireData.products;
                 return ListView.separated(
@@ -86,7 +98,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   separatorBuilder: (_, _) => const SizedBox(width: 12),
                   itemBuilder: (context, i) => SizedBox(
                     width: 160,
-                    child: ProductCard(product: products[i], onTap: () => context.push('/product/${products[i].id}')),
+                    child: ProductCard(
+                      product: products[i],
+                      onTap: () => context.push('/product/${products[i].id}'),
+                    ),
                   ),
                 );
               },

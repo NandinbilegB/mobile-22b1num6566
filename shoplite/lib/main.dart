@@ -30,19 +30,23 @@ Future<void> main() async {
   // Тохируулаагүй бол апп үүлэн боломжгүйгээр (Лаб 5 шиг) ажиллана.
   var firebaseReady = false;
   try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     firebaseReady = true;
   } catch (e) {
     debugPrint('Firebase эхлүүлж чадсангүй — үүлэн боломж идэвхгүй: $e');
   }
 
-  runApp(ShopLiteApp(
-    prefs: prefs,
-    database: database,
-    firebaseAuth: firebaseReady ? FirebaseAuth.instance : null,
-    firestore: firebaseReady ? FirebaseFirestore.instance : null,
-    // FCM нь Android, iOS дээр л (web-д VAPID түлхүүр шаардана).
-    messaging: firebaseReady && !kIsWeb ? FirebasePushMessaging() : null,
-  ));
+  runApp(
+    ShopLiteApp(
+      prefs: prefs,
+      database: database,
+      firebaseAuth: firebaseReady ? FirebaseAuth.instance : null,
+      firestore: firebaseReady ? FirebaseFirestore.instance : null,
+      // FCM нь Android, iOS дээр л (web-д VAPID түлхүүр шаардана).
+      messaging: firebaseReady && !kIsWeb ? FirebasePushMessaging() : null,
+    ),
+  );
 }

@@ -33,7 +33,9 @@ class FavoritesScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: Tooltip(
-                message: synced ? 'Үүлэнтэй синхрончлогдсон' : 'Зөвхөн энэ төхөөрөмжид',
+                message: synced
+                    ? 'Үүлэнтэй синхрончлогдсон'
+                    : 'Зөвхөн энэ төхөөрөмжид',
                 child: Icon(
                   synced ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
                   key: const Key('favorites-sync'),
@@ -52,18 +54,23 @@ class FavoritesScreen extends StatelessWidget {
             )
           : ListView.separated(
               itemCount: favorites.length + 1,
-              separatorBuilder: (_, i) => i == 0 ? const SizedBox.shrink() : const Divider(height: 1),
+              separatorBuilder: (_, i) =>
+                  i == 0 ? const SizedBox.shrink() : const Divider(height: 1),
               itemBuilder: (context, i) {
                 if (i == 0) return banner;
                 final p = favorites[i - 1];
                 return ListTile(
-                  leading: SizedBox.square(dimension: 48, child: ProductImage(url: p.thumbnail)),
+                  leading: SizedBox.square(
+                    dimension: 48,
+                    child: ProductImage(url: p.thumbnail),
+                  ),
                   title: Text(p.title),
                   subtitle: Text(p.discountedPrice.asPrice),
                   trailing: IconButton(
                     tooltip: 'Хасах',
                     icon: const Icon(Icons.favorite),
-                    onPressed: () => context.read<FavoritesProvider>().toggle(p),
+                    onPressed: () =>
+                        context.read<FavoritesProvider>().toggle(p),
                   ),
                   onTap: () => context.push('/product/${p.id}'),
                 );
