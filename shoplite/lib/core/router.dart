@@ -1,10 +1,13 @@
-// Лаборатори 5 — Даалгавар D4. /checkout, /orders замууд ба redirect.
-// (Лаб 4-ийн router.dart-ыг энэ файлаар солино — Лаб 3–4-ийн замууд хэвээр.)
+// Лаборатори 6 — Даалгавар F2. /account зам, Firebase-ээр нэвтэрсэн ч redirect нээлттэй.
+// (Лаб 5-ын router.dart дээр cloud параметр нэмсэн.)
 
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
+import '../providers/cloud_auth_provider.dart';
+import '../screens/account_screen.dart';
 import '../screens/cart_screen.dart';
 import '../screens/catalog_screen.dart';
 import '../screens/checkout_screen.dart';
@@ -28,19 +31,30 @@ const protectedPaths = {'/checkout', '/orders'};
 ///   /product/:id    Дэлгэрэнгүй
 ///   /favorites      Дуртай бараа
 ///   /login          Нэвтрэх (?from=/буцах/зам)
+///   /account        Үүлэн бүртгэл (Firebase)
 ///   /checkout       Захиалах          ┐ нэвтрээгүй бол
 ///   /orders         Захиалгын түүх    ┘ /login?from=... руу
 ///
-/// [auth] өгөгдвөл нэвтрэх / гарах бүрт redirect-ийг дахин шалгана.
-GoRouter createRouter({String initialLocation = '/', AuthProvider? auth}) {
+/// [auth] (ShopLite) эсвэл [cloud] (Firebase) аль нэгээр нэвтэрсэн бол
+/// хамгаалагдсан зам нээгдэнэ. Аль нь ч өөрчлөгдөхөд redirect дахин шалгана.
+GoRouter createRouter({
+  String initialLocation = '/',
+  AuthProvider? auth,
+  CloudAuthProvider? cloud,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
-    refreshListenable: auth,
+    // аль нэг нь өөрчлөгдсөн redirect дахин ажиллана
+    refreshListenable: Listenable.merge([auth, cloud]),
     redirect: (context, state) {
-      // 5.3 Нэвтрээгүй бөгөөд хамгаалагдсан зам бол /login?from=... руу.
-      final isLoggedIn = (auth ?? context.read<AuthProvider>()).isLoggedIn;
+      final shopLite = (auth ?? context.read<AuthProvider>()).isLoggedIn;
+      final firebase =
+          (cloud ?? context.read<CloudAuthProvider?>())?.isSignedIn ?? false;
+      final loggedIn = shopLite || firebase;
+
+      // Нэвтрээгүй бөгөөд хамгаалагдсан зам бол /login?from=... руу.
       final path = state.uri.path;
-      if (!isLoggedIn && protectedPaths.contains(path)) {
+      if (!loggedIn && protectedPaths.contains(path)) {
         return Uri(path: '/login', queryParameters: {'from': path}).toString();
       }
       return null; // өөрчлөхгүй
@@ -97,6 +111,11 @@ GoRouter createRouter({String initialLocation = '/', AuthProvider? auth}) {
         path: '/login',
         builder: (context, state) =>
             LoginScreen(from: state.uri.queryParameters['from']),
+      ),
+      // F2. Firebase бүртгэлийн дэлгэц.
+      GoRoute(
+        path: '/account',
+        builder: (context, state) => const AccountScreen(),
       ),
       GoRoute(
         path: '/checkout',

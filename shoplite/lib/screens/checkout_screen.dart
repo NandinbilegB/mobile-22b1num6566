@@ -1,4 +1,5 @@
 // Лаборатори 5 — Даалгавар D3. Захиалгын форм.
+// Лаборатори 6 — Даалгавар F4. Захиалгыг үүлэнд (Firestore) бас хадгална.
 // Key-үүдийг (checkout-name, checkout-phone, checkout-address, checkout-submit)
 // өөрчлөхгүй — тест тэдгээрээр хайна.
 
@@ -12,7 +13,9 @@ import '../models/order.dart';
 import '../models/product.dart';
 import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
+import '../providers/cloud_orders_provider.dart';
 import '../providers/orders_provider.dart';
+import '../widgets/cloud_status_banner.dart';
 
 /// /checkout — захиалгын форм (нэвтэрсэн хэрэглэгчид).
 class CheckoutScreen extends StatefulWidget {
@@ -46,6 +49,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     // await-ийн өмнө context-оос хэрэгтэй бүхнийг авна (await-ийн дараа context ашиглахгүй).
     final cart = context.read<CartProvider>();
     final orders = context.read<OrdersProvider>();
+    // F4. Provider олдохгүй бол null (Лаб 4-ийн тестүүд унахгүй).
+    final cloudOrders = context.read<CloudOrdersProvider?>();
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
 
@@ -60,6 +65,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ),
     );
     cart.clear();
+    // F4. Үүлэнд нэвтэрсэн бол захиалгыг Firestore руу бас илгээнэ (await хийхгүй).
+    if (cloudOrders?.uid != null) cloudOrders!.upload(order);
     messenger.showSnackBar(
       SnackBar(content: Text('Захиалга #${order.id} амжилттай')),
     );
@@ -147,6 +154,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               label: 'Нийт',
               value: (itemsTotal + _delivery.fee).asPrice,
               bold: true,
+            ),
+            const SizedBox(height: 12),
+            // F4. Үүлэн төлөвийн карт.
+            CloudStatusBanner(
+              signedIn: (email) => 'Захиалга үүлэнд ч хадгалагдана ($email)',
+              signedOut: 'Захиалга зөвхөн энэ төхөөрөмжид хадгалагдана — үүлэнд нэвтрэх',
             ),
           ],
         ),
